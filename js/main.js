@@ -242,12 +242,21 @@ function setupVisuals() {
     backdrop.style.backgroundImage = `linear-gradient(180deg, rgba(30, 28, 32, .38), rgba(30, 28, 32, .03) 42%, rgba(30, 28, 32, .15)), url("${url}")`;
     backdrop.classList.add('has-image');
   });
-  loadOptionalImage(APP_CONFIG.characterImage, (url) => {
-    const image = document.querySelector('#characterImage');
-    image.src = url;
-    image.hidden = false;
-    document.querySelector('#characterPlaceholder').hidden = true;
-  });
+  const character = document.querySelector('#characterImage');
+  const characterPlaceholder = document.querySelector('#characterPlaceholder');
+  if (APP_CONFIG.characterImage) {
+    character.onload = () => {
+      character.hidden = false;
+      characterPlaceholder.hidden = true;
+    };
+    character.onerror = () => {
+      character.hidden = true;
+      characterPlaceholder.hidden = false;
+    };
+    character.src = APP_CONFIG.characterImage;
+  } else {
+    characterPlaceholder.hidden = false;
+  }
   loadOptionalImage(APP_CONFIG.boxImage, (url) => {
     for (const box of document.querySelectorAll('.omikuji-box')) {
       box.style.backgroundImage = `url("${url}")`;
