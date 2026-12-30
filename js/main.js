@@ -227,21 +227,25 @@ function setupAudioControls() {
   });
 }
 
-function loadOptionalImage(url, onReady) {
-  if (!url) return;
+function loadOptionalImage(url, onReady, onUnavailable) {
+  if (!url) {
+    onUnavailable();
+    return;
+  }
   const image = new Image();
   image.onload = () => onReady(url);
+  image.onerror = onUnavailable;
   image.src = url;
 }
 
 function setupVisuals() {
   const time = backgroundForHour(new Date().getHours());
   app.dataset.time = time;
+  const backdrop = document.querySelector('.shrine-backdrop');
   loadOptionalImage(APP_CONFIG.backgrounds[time], (url) => {
-    const backdrop = document.querySelector('.shrine-backdrop');
     backdrop.style.backgroundImage = `linear-gradient(180deg, rgba(30, 28, 32, .38), rgba(30, 28, 32, .03) 42%, rgba(30, 28, 32, .15)), url("${url}")`;
     backdrop.classList.add('has-image');
-  });
+  }, () => backdrop.classList.add('image-unavailable'));
   const character = document.querySelector('#characterImage');
   const characterPlaceholder = document.querySelector('#characterPlaceholder');
   if (APP_CONFIG.characterImage) {
@@ -262,6 +266,8 @@ function setupVisuals() {
       box.style.backgroundImage = `url("${url}")`;
       box.classList.add('has-image');
     }
+  }, () => {
+    for (const box of document.querySelectorAll('.omikuji-box')) box.classList.add('image-unavailable');
   });
 }
 
