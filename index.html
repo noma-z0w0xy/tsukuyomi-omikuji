@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6c2d24">
+  <title>つくよみちゃんおみくじ</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <script type="module" src="./js/main.js"></script>
+</head>
+<body>
+  <div id="app" class="app" data-phase="welcome" data-time="day">
+    <div class="shrine-backdrop" aria-hidden="true"><div class="torii"><i></i><b></b><span></span></div></div>
+    <div class="page-shell">
+      <header class="site-header">
+        <div>
+          <p class="site-kicker">月夜の小さな神社へようこそ</p>
+          <h1>つくよみちゃん<span>おみくじ</span></h1>
+        </div>
+      </header>
+
+      <div class="audio-toolbar" aria-label="音声設定">
+        <div class="audio-group">
+          <label class="audio-toggle"><input type="checkbox" id="audioEnabled" checked> セリフ・効果音</label>
+          <label class="audio-volume">音量 <input type="range" id="audioVolume" min="0" max="1" step="0.05" value="0.7"></label>
+          <output id="audioVolumeValue" for="audioVolume">70%</output>
+        </div>
+        <div class="audio-group">
+          <label class="audio-toggle"><input type="checkbox" id="bgmEnabled" checked> BGM</label>
+          <label class="audio-volume">音量 <input type="range" id="bgmVolume" min="0" max="1" step="0.05" value="0.2"></label>
+          <output id="bgmVolumeValue" for="bgmVolume">20%</output>
+        </div>
+      </div>
+
+      <main class="main-layout">
+        <section class="guide-area" aria-label="つくよみちゃん">
+          <div class="guide-portrait" id="guidePortrait">
+            <img id="characterImage" alt="つくよみちゃんの立ち絵" hidden>
+            <div id="characterPlaceholder" class="character-placeholder" aria-label="つくよみちゃんの仮表示" role="img">
+              <span class="character-hair"></span><span class="character-face"></span><span class="character-body"></span>
+              <span class="character-moon">☾</span>
+            </div>
+          </div>
+          <div class="speech" role="status" aria-live="polite"><div class="speech-top"><span class="speech-label">つくよみちゃん</span><button type="button" class="speech-replay" id="speechReplayButton">セリフを聞く</button></div><p id="speechText">ようこそお越しくださいました。</p></div>
+        </section>
+
+        <section class="experience" aria-label="おみくじ">
+          <p id="errorMessage" class="error-message" role="alert" hidden></p>
+
+          <div id="welcomePanel" class="phase-panel welcome-panel">
+            <div class="box-stage"><div class="omikuji-box" aria-hidden="true"><span class="box-slot"></span><span class="box-emblem">御神籤</span></div></div>
+            <h2>今年の運勢を占ってみましょう</h2>
+            <p>箱を振って、おみくじを引きましょう。</p>
+            <button type="button" class="primary-button" id="drawButton" disabled>読み込み中…</button>
+          </div>
+
+          <div id="drawingPanel" class="phase-panel drawing-panel" hidden>
+            <div class="box-stage"><div class="omikuji-box is-shaking" aria-hidden="true"><span class="box-slot"></span><span class="box-emblem">御神籤</span></div></div>
+            <h2>おみくじを引いています…</h2>
+            <p>番号が決まるまで、少しお待ちください。</p>
+          </div>
+
+          <div id="numberPanel" class="phase-panel number-panel" hidden>
+            <div class="box-stage"><div class="omikuji-box" aria-hidden="true"><span class="fortune-stick"><strong id="stickNumber">一</strong></span><span class="box-slot"></span><span class="box-emblem">御神籤</span></div></div>
+            <p class="small-label">出た番号は</p>
+            <h2 class="drawn-number">第<span id="drawnNumber">1</span>番</h2>
+            <div class="closed-paper" aria-hidden="true"><span>おみくじ</span></div>
+            <button type="button" class="primary-button" id="openButton">おみくじを開く</button>
+          </div>
+
+          <div id="openingPanel" class="phase-panel opening-panel" hidden>
+            <div class="opening-paper" aria-hidden="true"><span>おみくじ</span></div>
+            <h2>おみくじを開いています…</h2>
+          </div>
+
+          <div id="resultPanel" class="phase-panel result-panel" role="region" aria-label="おみくじの結果" tabindex="-1" hidden>
+            <div class="result-heading"><p class="small-label">今回のおみくじ</p><div class="result-title"><span id="resultNumber">第1番</span><strong id="resultFortune">吉</strong></div></div>
+            <div class="result-body">
+              <section class="original-section"><h3>漢文原文</h3><div id="resultOriginal" class="original-text" lang="ja"></div></section>
+              <section><h3>読み下し文</h3><div id="resultKundoku" class="reading-text"></div></section>
+              <section><h3>現代語訳</h3><p id="resultTranslation"></p></section>
+              <section id="detailsSection" hidden><h3>個別運勢</h3><p id="detailsEditorialNote" class="details-note" hidden>原典の和解からの抜粋です。項目名は編集上の見出しです。</p><div id="resultDetails" class="details-list"></div></section>
+              <p class="result-source">出典：<span id="resultSource"></span> <a href="#credits">出典・クレジットを見る</a></p>
+            </div>
+            <div class="result-actions">
+              <button type="button" class="primary-button" id="saveButton">画像を保存</button>
+              <button type="button" class="primary-button" id="againButton">もう一度引く</button>
+              <p id="exportError" class="export-error" role="alert" hidden></p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <section class="credits" id="credits" aria-label="出典とクレジット">
+        <h2>出典・クレジット</h2>
+        <p id="creditsPrototype">本作のおみくじは「元三大師百籤和解」をもとに制作しています。読み下し文・現代語訳・個別運勢については一定の確認を行っておりますが、今後の校正により内容が修正される場合があります。個別運勢の項目名は編集上の見出しです。</p>
+        <p>つくよみちゃん立ち絵：Illustration by Rei Yumesaki</p>
+        <p>神社背景（日中・夕方・夜／照明ON）：みんちりえ</p>
+        <p>おみくじ箱：いらすとや</p>
+        <p>セリフ音声：COEIROINK＠つくよみちゃん</p>
+        <p>おみくじを引く効果音：<a href="https://pocket-se.info/" target="_blank" rel="noopener noreferrer">ポケットサウンド</a></p>
+        <p>紙を開く効果音「本01」：<a href="https://otologic.jp/free/se/books01.html" target="_blank" rel="noopener noreferrer">OtoLogic</a></p>
+        <p>BGM「茶屋にて」：MATSU（<a href="https://opentracks.com/bgm/detail/2186" target="_blank" rel="noopener noreferrer">OpenTracks（旧DOVA-SYNDROME）の楽曲ページ</a>／<a href="https://commons.nicovideo.jp/material/nc97701" target="_blank" rel="noopener noreferrer">ニコニ・コモンズ nc97701</a>）</p>
+        <p id="creditsSource" hidden></p>
+        <p id="creditsFuture" hidden>未提供の素材と採用版は、提供・権利確認・校正の後に反映します。</p>
+      </section>
+    </div>
+    <dialog id="exportDialog" class="export-dialog" aria-labelledby="exportDialogTitle">
+      <h2 id="exportDialogTitle">おみくじ画像</h2>
+      <div class="export-controls">
+        <a id="exportDownload" class="primary-button export-download" href="#" download>PNGを保存</a>
+        <button type="button" id="exportCloseButton" class="export-close">閉じる</button>
+      </div>
+      <p>保存できない場合は、下の画像を長押しして保存できます。</p>
+      <div class="export-image-wrap"><img id="exportImage" alt="保存用のおみくじ画像"></div>
+    </dialog>
+  </div>
+</body>
+</html>
