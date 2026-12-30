@@ -263,7 +263,6 @@ function setupDataLabels() {
   const creditsIntro = document.querySelector('#creditsPrototype');
   creditsIntro.hidden = mode === 'production';
   document.querySelector('#creditsFuture').hidden = !prototype;
-  document.querySelector('#detailsEditorialNote').hidden = prototype;
 
   if (draft) {
     document.title = 'つくよみちゃんおみくじ';
@@ -305,6 +304,11 @@ saveButton.addEventListener('click', saveResultImage);
 setupAudioControls();
 setupVisuals();
 renderPhase('welcome');
+// 許可された環境では初期表示から再生し、制限時は最初の操作で再試行する。
+const tryStartBgm = () => audioController.startBgm(APP_CONFIG.bgmUrl);
+document.addEventListener('click', tryStartBgm);
+document.addEventListener('keydown', tryStartBgm);
+tryStartBgm();
 try {
   const response = await fetch(APP_CONFIG.dataUrl);
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
