@@ -10,6 +10,7 @@ a{color:#813c30;text-underline-offset:.2em}
 .app[data-time="nightOn"]{--sky-top:#283b59;--sky-bottom:#866f78;--ground:#3e4d4b}
 .app[data-time="nightOff"]{--sky-top:#14253d;--sky-bottom:#52546d;--ground:#273b3e}
 .shrine-backdrop{position:absolute;inset:0;background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-bottom) 52%,var(--ground) 100%);background-size:cover;background-position:center;pointer-events:none}
+.shrine-backdrop:not(.has-image):not(.image-unavailable),.omikuji-box:not(.has-image):not(.image-unavailable){visibility:hidden}
 .shrine-backdrop::before{content:"";position:absolute;inset:38% 0 0;background:linear-gradient(90deg,rgba(37,57,42,.3) 0 8%,transparent 18% 82%,rgba(37,57,42,.35) 92%),repeating-linear-gradient(90deg,transparent 0 16%,rgba(43,68,48,.23) 18% 20%,transparent 22% 32%);filter:blur(13px)}
 .shrine-backdrop::after{content:"";position:absolute;bottom:-15%;left:50%;width:95%;height:55%;transform:translateX(-50%);background:linear-gradient(180deg,rgba(240,224,184,.3),rgba(207,196,158,.7));clip-path:polygon(43% 0,57% 0,100% 100%,0 100%)}
 .shrine-backdrop.has-image::before,.shrine-backdrop.has-image::after,.shrine-backdrop.has-image .torii{display:none}
