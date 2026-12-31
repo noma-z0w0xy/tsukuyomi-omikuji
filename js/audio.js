@@ -6,6 +6,9 @@ export const DEFAULT_AUDIO_SETTINGS = Object.freeze({
   bgmEnabled: true,
   bgmVolume: 0.2,
 });
+const BGM_DUCK_FACTOR = 0.4;
+const BGM_FADE_DOWN_MS = 350;
+const BGM_FADE_UP_MS = 500;
 
 function availableStorage() {
   try { return globalThis.localStorage; } catch { return null; }
@@ -39,14 +42,22 @@ export function fadeOutFactor(duration, currentTime, fadeOutMs) {
 }
 
 export class AudioController {
-  constructor({ storage = availableStorage(), AudioCtor = globalThis.Audio } = {}) {
+  constructor({ storage = availableStorage(), AudioCtor = globalThis.Audio,
+    now = () => globalThis.performance?.now?.() ?? Date.now(),
+    requestFrame = globalThis.requestAnimationFrame?.bind(globalThis),
+    cancelFrame = globalThis.cancelAnimationFrame?.bind(globalThis) } = {}) {
     this.storage = storage;
     this.AudioCtor = AudioCtor;
+    this.now = now;
+    this.requestFrame = requestFrame;
+    this.cancelFrame = cancelFrame;
     this.settings = readAudioSettings(storage);
     this.active = null;
     this.activeEffect = null;
     this.bgm = null;
     this.bgmError = null;
+    this.bgmFadeFrame = null;
+    this.bgmFadeGeneration = 0;
   }
 
   get enabled() { return this.settings.audioEnabled; }
@@ -87,8 +98,32 @@ export class AudioController {
     this.saveSettings();
   }
 
-  updateBgmVolume() {
-    if (this.bgm) this.bgm.volume = this.bgmVolume * (this.active ? 0.4 : 1);
+  cancelBgmFade() {
+    this.bgmFadeGeneration += 1;
+    if (this.bgmFadeFrame !== null) this.cancelFrame?.(this.bgmFadeFrame);
+    this.bgmFadeFrame = null;
+  }
+
+  updateBgmVolume(animate = false) {
+    if (!this.bgm) return;
+    this.cancelBgmFade();
+    const audio = this.bgm;
+    const target = this.bgmVolume * (this.active ? BGM_DUCK_FACTOR : 1);
+    if (!animate || !this.requestFrame || !this.cancelFrame || audio.volume === target) {
+      audio.volume = target;
+      return;
+    }
+    const start = audio.volume;
+    const startedAt = this.now();
+    const duration = this.active ? BGM_FADE_DOWN_MS : BGM_FADE_UP_MS;
+    const generation = this.bgmFadeGeneration;
+    const tick = () => {
+      if (this.bgm !== audio || this.bgmFadeGeneration !== generation) return;
+      const progress = Math.min(1, Math.max(0, (this.now() - startedAt) / duration));
+      audio.volume = start + (target - start) * progress;
+      this.bgmFadeFrame = progress < 1 ? this.requestFrame(tick) : null;
+    };
+    this.bgmFadeFrame = this.requestFrame(tick);
   }
 
   startBgm(url) {
@@ -110,6 +145,7 @@ export class AudioController {
   stopBgm() {
     const audio = this.bgm;
     if (!audio) return;
+    this.cancelBgmFade();
     this.bgm = null;
     audio.removeEventListener('error', this.bgmError);
     this.bgmError = null;
@@ -172,12 +208,12 @@ export class AudioController {
         audio.removeEventListener('timeupdate', updateVolume);
         audio.removeEventListener('loadedmetadata', updateVolume);
         if (this[channel]?.audio === audio) this[channel] = null;
-        if (channel === 'active') this.updateBgmVolume();
+        if (channel === 'active') this.updateBgmVolume(true);
         resolve();
       };
       const timeout = setTimeout(finish, 8000);
       this[channel] = { audio, finish, updateVolume };
-      if (channel === 'active') this.updateBgmVolume();
+      if (channel === 'active') this.updateBgmVolume(true);
       audio.addEventListener('ended', finish);
       audio.addEventListener('error', finish);
       if (fade > 0) {
