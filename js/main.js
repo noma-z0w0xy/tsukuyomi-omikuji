@@ -280,13 +280,13 @@ function setupDataLabels() {
   document.querySelector('#creditsFuture').hidden = !prototype;
 
   if (draft) {
-    document.title = 'つくよみちゃんおみくじ';
+    document.title = 'つくよみちゃんの百籤みくじ';
     creditsIntro.textContent = '本作のおみくじは「元三大師百籤和解」をもとに制作しています。読み下し文・現代語訳・個別運勢については一定の確認を行っておりますが、今後の校正により内容が修正される場合があります。個別運勢の項目名は編集上の見出しです。';
   } else if (prototype) {
-    document.title = 'つくよみちゃんおみくじ｜試作版';
+    document.title = 'つくよみちゃんの百籤みくじ｜試作版';
     creditsIntro.textContent = 'おみくじ本文・吉凶は架空の試験データです。元三大師百籤の翻刻・訳文ではありません。';
   } else {
-    document.title = 'つくよみちゃんおみくじ';
+    document.title = 'つくよみちゃんの百籤みくじ';
   }
 
   const source = collection.source ?? {};

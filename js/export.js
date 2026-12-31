@@ -52,7 +52,7 @@ function renderContent(ctx, item, collection, paint) {
     write(text, 30, 43, '#784338', 'bold', 12);
   }
 
-  write('つくよみちゃんおみくじ', 35, 50, '#784338', 'bold', 28);
+  write('つくよみちゃんの百籤みくじ', 35, 50, '#784338', 'bold', 28);
   write(`第${item.number}番　${item.fortune}`, 62, 76, '#913f31', 'bold', 4);
 
   heading('漢文原文');
